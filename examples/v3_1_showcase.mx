@@ -1,0 +1,76 @@
+// ═══════════════════════════════════════════════════════════════
+//  MX Language v3.1 — Enums & Destructuring Showcase
+// ═══════════════════════════════════════════════════════════════
+
+// ── Enums with associated data ──
+enum Shape {
+    Circle(radius),
+    Rectangle(width, height),
+    Empty
+}
+
+fn area(s) {
+    match s {
+        case Shape.Circle(r) { return 3.14159 * r * r }
+        case Shape.Rectangle(w, h) { return w * h }
+        case Shape.Empty { return 0 }
+        default { return -1 }
+    }
+}
+
+let c = Shape.Circle(2)
+let r = Shape.Rectangle(3, 4)
+let e = Shape.Empty
+
+print(area(c))
+print(area(r))
+print(area(e))
+print(c)
+print(r)
+print(e)
+
+// enum equality
+print(Shape.Empty == Shape.Empty)
+print(Shape.Circle(2) == Shape.Circle(2))
+print(Shape.Circle(2) == Shape.Circle(3))
+
+print("")
+
+// ── Array destructuring ──
+fn min_max(arr) {
+    let lo = arr[0]
+    let hi = arr[0]
+    for x in arr {
+        if x < lo { lo = x }
+        if x > hi { hi = x }
+    }
+    return [lo, hi]
+}
+
+let [lo, hi] = min_max([5, 2, 9, 1, 7])
+print(f"lo={lo} hi={hi}")
+
+let [a, b, c2] = [10, 20, 30]
+print(a + b + c2)
+
+print("")
+
+// ── Dict/struct destructuring ──
+let user = { name: "Manish", age: 21, city: "Hyderabad" }
+let { name, age } = user
+print(f"{name} is {age}")
+
+struct Point { x: int  y: int }
+let p = new Point { x: 3, y: 4 }
+let { x, y } = p
+print(x + y)
+
+class Vec2 {
+    fn init(x, y) { self.x = x  self.y = y }
+}
+let v = new Vec2(7, 8)
+let { x, y } = v
+print(x + y)
+
+print("")
+print("=== enums + destructuring all working ===")

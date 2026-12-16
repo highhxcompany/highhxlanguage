@@ -1,0 +1,115 @@
+// ═══════════════════════════════════════════════════════════════
+//  MX Language v2.0 — Feature Showcase
+// ═══════════════════════════════════════════════════════════════
+
+print("=== Classes & Inheritance ===")
+
+class Account {
+    let balance = 0
+    let owner = "unknown"
+
+    fn init(owner, balance = 0) {
+        self.owner = owner
+        self.balance = balance
+    }
+
+    fn deposit(amount) {
+        if amount <= 0 { throw "deposit amount must be positive" }
+        self.balance += amount
+        return self.balance
+    }
+
+    fn withdraw(amount) {
+        if amount > self.balance { throw "insufficient funds" }
+        self.balance -= amount
+        return self.balance
+    }
+
+    fn summary() {
+        return f"{self.owner}: ₹{self.balance}"
+    }
+}
+
+class SavingsAccount extends Account {
+    let rate = 0.05
+
+    fn init(owner, balance = 0, rate = 0.05) {
+        super(owner, balance)
+        self.rate = rate
+    }
+
+    fn apply_interest() {
+        self.balance += self.balance * self.rate
+        return self.balance
+    }
+}
+
+let acc = new SavingsAccount("Manish", 1000, 0.08)
+acc.deposit(500)
+acc.apply_interest()
+print(acc.summary())
+
+try {
+    acc.withdraw(999999)
+} catch (e) {
+    print("Error: " + e)
+}
+
+print("")
+print("=== Maps & Dictionaries ===")
+let scores = { alice: 92, bob: 85, carol: 97 }
+for name in scores.keys() {
+    print(f"{name} -> {scores.get(name)}")
+}
+
+print("")
+print("=== Lambdas & Higher-Order Array Methods ===")
+let nums = [5, 3, 8, 1, 9, 2]
+print("sorted:  " + str(nums.clone().sort()))
+print("doubled: " + str(nums.map(|x| x * 2)))
+print("evens:   " + str(nums.filter(|x| x % 2 == 0)))
+print("total:   " + str(nums.reduce(|acc, x| acc + x, 0)))
+
+print("")
+print("=== Pattern Matching ===")
+fn describe(n) {
+    match n {
+        case 0 { return "zero" }
+        case 1 { return "one" }
+        default { return "many" }
+    }
+}
+for i in [0, 1, 2, 3] {
+    print(f"{i} is {describe(i)}")
+}
+
+print("")
+print("=== Exceptions ===")
+fn safe_divide(a, b) {
+    try {
+        if b == 0 { throw "division by zero" }
+        return a / b
+    } catch (e) {
+        print(f"caught: {e}")
+        return null
+    } finally {
+        print("  (safe_divide finished)")
+    }
+}
+print(safe_divide(10, 2))
+print(safe_divide(10, 0))
+
+print("")
+print("=== Standard Library Modules ===")
+import json
+let payload = json.stringify({ name: "MX", version: "2.0", stable: true })
+print(payload)
+let parsed = json.parse(payload)
+print(parsed.get("name"))
+
+import random
+random.seed(42)
+print("dice roll: " + str(random.randint(1, 6)))
+
+print("")
+print("=== All v2.0 features demonstrated successfully! ===")

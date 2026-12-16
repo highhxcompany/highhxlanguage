@@ -1,0 +1,103 @@
+// ═══════════════════════════════════════════════════════════════
+//  MX Language v2.1 — Protection & Performance Showcase
+// ═══════════════════════════════════════════════════════════════
+
+print("=== Access Control (Java-style protection) ===")
+
+class BankAccount {
+    private let balance = 0
+    public let owner = "unknown"
+
+    fn init(owner, opening_balance = 0) {
+        self.owner = owner
+        self.balance = opening_balance
+    }
+
+    private fn audit(action, amount) {
+        print(f"  [audit] {action} {amount} for {self.owner}")
+    }
+
+    public fn deposit(amount: float) {
+        if amount <= 0 { throw "deposit must be positive" }
+        self.audit("deposit", amount)
+        self.balance += amount
+    }
+
+    public fn withdraw(amount: float) {
+        if amount > self.balance { throw "insufficient funds" }
+        self.audit("withdraw", amount)
+        self.balance -= amount
+    }
+
+    public fn balance_of() { return self.balance }
+}
+
+let acc = new BankAccount("Manish", 1000)
+acc.deposit(500)
+acc.withdraw(200)
+print(f"Balance: {acc.balance_of()}")
+
+// Private members are enforced, not just a convention:
+try {
+    print(acc.balance)
+} catch (e) {
+    print("Blocked: " + e)
+}
+
+print("")
+print("=== `final` — sealing classes and methods ===")
+
+final class ImmutableConfig {
+    fn version() { return "1.0" }
+}
+try {
+    class Hacked extends ImmutableConfig { }
+} catch (e) {
+    print("Blocked: " + e)
+}
+
+class Shape {
+    final fn kind() { return "shape" }   // cannot be overridden by subclasses
+    fn area() { return 0 }
+}
+try {
+    class Circle extends Shape { fn kind() { return "circle" } }
+} catch (e) {
+    print("Blocked: " + e)
+}
+
+print("")
+print("=== Runtime type-checking on typed declarations ===")
+
+fn transfer(amount: float, to: str) -> str {
+    return f"Transferring {amount} to {to}"
+}
+print(transfer(250, "Priya"))
+try {
+    transfer("not a number", "Priya")
+} catch (e) {
+    print("Type error caught: " + e)
+}
+
+print("")
+print("=== Null-safety: safe navigation & coalescing ===")
+
+class Profile { let bio = null }
+let p = new Profile()
+print(p.bio?.length ?? "no bio yet")
+
+let config = null
+let timeout = config?.timeout ?? 30
+print(f"timeout = {timeout}")
+
+print("")
+print("=== Compile-time constant folding ===")
+// The constant subexpression below is evaluated once, at parse time,
+// by the optimizer pass (see optimizer.py) — not on every call.
+fn hypotenuse_squared_of_3_4() {
+    return 3 ** 2 + 4 ** 2   // folded to a literal 25 before execution
+}
+print(hypotenuse_squared_of_3_4())
+
+print("")
+print("=== All v2.1 features demonstrated successfully! ===")

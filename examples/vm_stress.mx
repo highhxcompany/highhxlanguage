@@ -1,0 +1,47 @@
+fn is_prime(n) {
+    if n < 2 { return false }
+    let i = 2
+    while i * i <= n {
+        if n % i == 0 { return false }
+        i += 1
+    }
+    return true
+}
+
+let primes = []
+for n in range(2, 50) {
+    if is_prime(n) { primes.push(n) }
+}
+print(primes)
+
+// nested loops with break/continue
+let pairs = []
+for i in range(5) {
+    for j in range(5) {
+        if j > i { break }
+        if (i + j) % 2 == 0 { continue }
+        pairs.push([i, j])
+    }
+}
+print(pairs.length)
+
+// closures capturing loop-created state
+fn make_adder(n) {
+    return |x| x + n
+}
+let add5 = make_adder(5)
+let add10 = make_adder(10)
+print(add5(1))
+print(add10(1))
+
+// recursion + memoized dict
+let memo = {}
+fn fib_memo(n) {
+    if n < 2 { return n }
+    let key = str(n)
+    if memo.has(key) { return memo.get(key) }
+    let result = fib_memo(n - 1) + fib_memo(n - 2)
+    memo.set(key, result)
+    return result
+}
+print(fib_memo(40))

@@ -1,0 +1,108 @@
+// ═══════════════════════════════════════════════════════════════
+//  MX Language v4.0 — Slot-Based VM Locals & Upvalue Closures
+// ═══════════════════════════════════════════════════════════════
+// Run this with both backends and diff the output — it should be
+// byte-for-byte identical:
+//   mx examples/v4_0_showcase.mx
+//   mx --vm examples/v4_0_showcase.mx
+
+print("=== Deep closure nesting (multi-level upvalues) ===")
+fn outer() {
+    let a = 1
+    fn middle() {
+        let b = 2
+        fn inner() {
+            let c = 3
+            return a + b + c   // reaches two levels up via chained upvalues
+        }
+        return inner()
+    }
+    return middle()
+}
+print(outer())
+
+print("")
+print("=== Shared mutable upvalue (two closures, one captured cell) ===")
+fn make_pair() {
+    let count = 0
+    fn inc() { count += 1  return count }
+    fn get() { return count }
+    return [inc, get]
+}
+let pair = make_pair()
+let inc = pair[0]
+let get = pair[1]
+inc(); inc(); inc()
+print(get())
+
+print("")
+print("=== Per-iteration closure isolation ===")
+fn make_fns() {
+    let fns = []
+    for i in range(3) {
+        fns.push(|| i * 10)   // each iteration's `i` is its own cell
+    }
+    return fns
+}
+let fns = make_fns()
+print(fns[0]())
+print(fns[1]())
+print(fns[2]())
+
+print("")
+print("=== Shadowing in nested blocks (distinct slots) ===")
+fn shadow_test() {
+    let x = 1
+    if true {
+        let x = 2
+        if true {
+            let x = 3
+            print(x)
+        }
+        print(x)
+    }
+    print(x)
+}
+shadow_test()
+
+print("")
+print("=== try/catch inside loops (VM now supports plain try/catch) ===")
+fn risky() {
+    let results = []
+    for i in range(5) {
+        try {
+            if i == 2 { throw "skip" }
+            if i == 4 { break }
+            results.push(i)
+        } catch (e) {
+            continue
+        }
+    }
+    return results
+}
+print(risky())
+
+print("")
+print("=== const locals are still enforced ===")
+fn const_check() {
+    const x = 10
+    try {
+        x = 20
+    } catch (e) {
+        return "blocked: " + e
+    }
+    return "not blocked"
+}
+print(const_check())
+
+print("")
+print("=== recursion + default parameters (still work with slots) ===")
+fn power(base, exp = 2) {
+    if exp == 0 { return 1 }
+    return base * power(base, exp - 1)
+}
+print(power(3))
+print(power(2, 5))
+
+print("")
+print("=== all v4.0 slot/upvalue/try-catch features verified ===")

@@ -1,0 +1,74 @@
+// ═══════════════════════════════════════════════════════════════
+//  MX Language v4.1 — Classes & Structs on the Bytecode VM
+// ═══════════════════════════════════════════════════════════════
+// Method BODIES still run via the tree-walking interpreter (they are
+// never compiled to bytecode) — what's new is that class declarations,
+// `new`, and instance member access/calls now compile and run on the
+// VM directly, so classes are no longer an automatic full fallback.
+//
+//   mx examples/v4_1_showcase.mx
+//   mx --vm examples/v4_1_showcase.mx     — identical output
+
+print("=== Inheritance chain ===")
+class Animal {
+    protected let sound = "..."
+    fn init(name) { self.name = name }
+    fn speak() { return self.name + " says " + self.sound }
+}
+class Dog extends Animal {
+    fn init(name) { super(name)  self.sound = "Woof" }
+}
+class Puppy extends Dog {
+    fn init(name) { super(name)  self.sound = "Yip" }
+}
+print(new Puppy("Buddy").speak())
+
+print("")
+print("=== final class enforcement ===")
+final class Sealed { fn x() { return 1 } }
+try {
+    class Broken extends Sealed { }
+} catch (e) {
+    print("blocked: " + e)
+}
+
+print("")
+print("=== Structs alongside classes ===")
+struct Point { x: int  y: int }
+class Line {
+    fn init(a, b) { self.a = a  self.b = b }
+    fn length_sq() {
+        let dx = self.b.x - self.a.x
+        let dy = self.b.y - self.a.y
+        return dx * dx + dy * dy
+    }
+}
+let l = new Line(new Point { x: 0, y: 0 }, new Point { x: 3, y: 4 })
+print(l.length_sq())
+
+print("")
+print("=== Classes + higher-order array methods ===")
+class Counter {
+    fn init(start) { self.n = start }
+    fn inc() { self.n += 1  return self.n }
+}
+let counters = [new Counter(0), new Counter(10), new Counter(100)]
+print(counters.map(|c| c.inc()))
+
+print("")
+print("=== Exceptions from inside a method, caught by a VM-compiled caller ===")
+class Validator {
+    fn check(n) {
+        if n < 0 { throw "negative value: " + str(n) }
+        return n
+    }
+}
+fn safe_check(v, n) {
+    try { return v.check(n) } catch (e) { return -1 }
+}
+let v = new Validator()
+print(safe_check(v, 5))
+print(safe_check(v, -3))
+
+print("")
+print("=== all v4.1 class/struct VM features verified ===")

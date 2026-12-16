@@ -1,0 +1,69 @@
+// ═══════════════════════════════════════════════════════════════
+//  MX Language v3.2 — Match Guards, Destructuring Patterns & Exhaustiveness
+// ═══════════════════════════════════════════════════════════════
+
+// ── Match guards ──
+fn classify(n) {
+    match n {
+        case x if x < 0 { return "negative" }
+        case 0 { return "zero" }
+        case x if x % 2 == 0 { return "even" }
+        default { return "odd" }
+    }
+}
+print(classify(-5))
+print(classify(0))
+print(classify(4))
+print(classify(7))
+
+print("")
+
+// ── Array destructuring patterns in match ──
+fn describe(arr) {
+    match arr {
+        case [] { return "empty" }
+        case [x] { return f"single: {x}" }
+        case [a, b] { return f"pair: {a},{b}" }
+        case [first, ..rest] { return f"first={first} rest_len={rest.length}" }
+    }
+}
+print(describe([]))
+print(describe([1]))
+print(describe([1, 2]))
+print(describe([1, 2, 3, 4]))
+
+print("")
+
+// ── Dict destructuring patterns in match ──
+fn handle(event) {
+    match event {
+        case { type, x, y } { return f"move to {x},{y} ({type})" }
+        case { type } { return f"event: {type}" }
+        default { return "unknown" }
+    }
+}
+print(handle({ type: "click", x: 10, y: 20 }))
+print(handle({ type: "focus" }))
+print(handle({}))
+
+print("")
+
+// ── Enum exhaustiveness (runtime safety net) ──
+enum Status { Active, Inactive, Pending }
+
+fn label_partial(s) {
+    match s {
+        case Status.Active { return "on" }
+        case Status.Inactive { return "off" }
+        // Pending intentionally not handled, no default either
+    }
+}
+print(label_partial(Status.Active))
+try {
+    label_partial(Status.Pending)
+} catch (e) {
+    print("caught: " + e)
+}
+
+print("")
+print("=== guards, destructuring patterns, exhaustiveness all working ===")

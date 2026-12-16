@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mx-lang"
+version = "4.1.0"
+description = "MX Language — an interpreted programming language with a slot-based bytecode VM (upvalue closures, try/catch, classes/structs), Java-style class protection, enums, destructuring, guarded/exhaustive pattern matching, and a best-effort static type checker"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Manish Nalumachu" }]
+keywords = ["programming-language", "interpreter", "compiler", "lexer", "parser", "AST"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Interpreters",
+    "Topic :: Software Development :: Compilers",
+    "License :: OSI Approved :: MIT License",
+]
+
+[project.scripts]
+mx = "mx:main"
+
+[tool.setuptools]
+py-modules = ["mx", "lexer", "parser", "ast_nodes", "interpreter", "optimizer", "compiler", "vm", "typechecker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

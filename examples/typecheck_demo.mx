@@ -1,0 +1,21 @@
+// This file intentionally contains type errors to demonstrate `mx --check`.
+// Run: mx --check examples/typecheck_demo.mx   (reports issues, doesn't execute)
+// Running it normally (`mx examples/typecheck_demo.mx`) will raise a real
+// runtime error partway through, as expected — that's the point.
+fn add(a: int, b: int) -> int {
+    return "not an int"
+}
+
+let x: int = "oops"
+
+add(1, "two")
+add(1)
+add(1, 2, 3)
+
+fn greet(name: str) {
+    print("Hello " + name)
+}
+greet("Manish")
+
+let y: float = 5
+let z: str = "fine"
